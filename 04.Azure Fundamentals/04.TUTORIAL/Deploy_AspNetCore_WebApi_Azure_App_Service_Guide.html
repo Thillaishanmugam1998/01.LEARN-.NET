@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Setup Guide: Subscription, Resource Group, App Service Plan &amp; App Service</title>
+<style>
+body{font-family:"Segoe UI",Arial,sans-serif;line-height:1.6;max-width:900px;margin:40px auto;padding:0 24px;color:#1f2937;background:#f9fafb}
+h1{color:#0078d4;border-bottom:2px solid #0078d4;padding-bottom:10px}
+h2{color:#111827;margin-top:0}
+.index-box{background:#eff6ff;border-left:4px solid #0078d4;padding:14px 20px;margin:20px 0;border-radius:4px}
+.index-box a{color:#0078d4;text-decoration:none;font-weight:600}
+.step-card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:20px 24px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:.92em}
+.cap{font-size:12px;color:#6b7280;text-align:center;margin:-8px 0 16px}
+/* mock portal */
+.az{border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff;font:13px "Segoe UI",Arial,sans-serif;color:#222;margin:16px 0 8px;line-height:1.4}
+.bar{background:#243a5e;color:#fff;display:flex;align-items:center;gap:12px;padding:7px 12px}
+.bar .sb{flex:1;background:#fff;color:#777;border-radius:3px;padding:4px 10px;font-size:12px}
+.bar i{background:#0078d4;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-style:normal}
+.pg{padding:14px 18px}.cr{color:#0078d4;font-size:12px}
+.t{font-size:20px;font-weight:600;margin:4px 0 10px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid #ddd;margin-bottom:12px}.tabs span{padding:4px 0}.tabs .a{color:#0078d4;border-bottom:2px solid #0078d4}
+.f{display:flex;align-items:center;margin:8px 0;gap:10px}.f label{width:150px;color:#444}.f label b{color:#c00}
+.f .v{flex:1;border:1px solid #8a8a8a;border-radius:2px;padding:4px 8px;background:#fff;max-width:340px}
+.btn{display:inline-block;background:#0078d4;color:#fff;padding:5px 14px;border-radius:2px;margin-right:6px}
+.btn.o{background:#fff;color:#222;border:1px solid #8a8a8a}
+.tb{width:100%;border-collapse:collapse;font-size:12px}.tb th{text-align:left;background:#f3f2f1;padding:6px;border-bottom:1px solid #ddd}.tb td{padding:6px;border-bottom:1px solid #eee}.tb a{color:#0078d4}
+.empty{text-align:center;padding:30px 0;color:#555}.empty .ic{font-size:36px}
+.ok{background:#dff6dd;border-left:3px solid #107c10;padding:6px 10px;margin:8px 0}
+.row{display:flex}.side{width:150px;border-right:1px solid #ddd;padding:10px;font-size:12px;color:#444;line-height:2}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;font-size:12px}.kv span{color:#666}
+.hl{outline:2px solid #e11d48;outline-offset:2px;position:relative}
+.hl[data-n]::before{content:attr(data-n);position:absolute;top:-11px;left:-11px;background:#e11d48;color:#fff;border-radius:50%;width:18px;height:18px;text-align:center;font-size:11px;line-height:18px;outline:none}
+.status{color:#107c10;font-weight:600}
+
+.az{background:#faf9f8;border-color:#0078d4}.bar{background:#0078d4}.bar .sb{border-radius:2px;color:#605e5c}.bar i{background:#fff;color:#0078d4;font-weight:700}
+.pg{background:#fff}.cmd{display:flex;gap:16px;padding:6px 18px;border-bottom:1px solid #e1dfdd;background:#fff;color:#0078d4;font-size:12px}
+.side div{padding:0 6px}.side .on{background:#e1effa;color:#0078d4;font-weight:600}.side b{display:block;color:#222}
+.term,.win{border-radius:6px;overflow:hidden;margin:16px 0 8px;box-shadow:0 1px 4px #0003}.term{background:#012456;color:#eee;font:12px Consolas,monospace;padding:10px 12px;white-space:pre-wrap;line-height:1.5}
+.term .hl{display:inline-block;padding:0 3px}.tt{background:#e5e5e5;color:#333;font:12px "Segoe UI";padding:5px 10px;margin:-10px -12px 8px;border-bottom:1px solid #ccc}
+.kb{background:#222;color:#fff;padding:8px 14px;display:flex;gap:18px;font-size:13px}.kb b{color:#6cb8ff}
+.win{border:1px solid #ccc;background:#fff;font:13px "Segoe UI",Arial}.drop{border:2px dashed #999;padding:26px;text-align:center;color:#666;margin:10px 0}
+.menu{display:inline-block;border:1px solid #ccc;box-shadow:0 2px 6px #0002;font-size:12px;background:#fff}.menu div{padding:5px 14px}
+.sw{background:#fff}.sw .tp{background:#1b1b1b;color:#85ea2d;padding:8px 14px;font-weight:700}.op{display:flex;gap:10px;align-items:center;border:1px solid #61affe;background:#ebf3fb;border-radius:4px;padding:5px 10px;margin:6px 14px;font-size:12px}.op b{background:#61affe;color:#fff;padding:3px 10px;border-radius:3px}
+.chk{display:inline-block;width:14px;height:14px;border:1px solid #333;text-align:center;line-height:13px;font-size:11px;margin-right:6px}
+.blade{border-left:1px solid #ccc;box-shadow:-3px 0 8px #0002;padding:14px 18px;width:330px}
+
+.vs{border-radius:6px;overflow:hidden;margin:16px 0 8px;box-shadow:0 1px 4px #0004;font:12px "Segoe UI",Arial;background:#1f1f1f;color:#ddd}
+.vt{background:#2d2d30;padding:6px 12px;color:#ccc;border-bottom:1px solid #000}.vt span{margin-right:14px}
+.vb{display:flex;min-height:150px}.se{width:230px;background:#252526;padding:8px 10px;line-height:1.9}.se .sel{background:#094771;padding:0 4px}
+.cm{background:#2b2b2c;border:1px solid #454545;width:200px;padding:3px 0;margin:30px 0 0 14px;line-height:1.8;align-self:flex-start}.cm div{padding:0 14px}
+.dlg{background:#fff;color:#222;margin:10px;border:1px solid #888;flex:1;display:flex;flex-direction:column}.dlg .dh{padding:8px 14px;font-size:15px;font-weight:600;border-bottom:1px solid #ddd}
+.dlg .dm{display:flex;flex:1}.dlg .ds{width:130px;background:#f3f3f3;padding:10px;line-height:2;color:#555;border-right:1px solid #ddd}.ds .a{color:#0078d4;font-weight:700}
+.dlg .dbd{flex:1;padding:12px 16px;line-height:1.9}.dlg .df{padding:8px 14px;text-align:right;background:#f3f3f3;border-top:1px solid #ddd}
+.li{border:1px solid #ccc;padding:3px 10px;margin:3px 0}.li.on{background:#cce4f7;border-color:#0078d4}
+
+.chr{border:1px solid #bbb;border-radius:8px;overflow:hidden;margin:16px 0 8px;font:13px "Segoe UI",Arial;background:#fff}.chr .u{background:#dee1e6;padding:7px 10px}.chr .u span{background:#fff;border-radius:14px;padding:3px 14px;display:inline-block;min-width:320px}
+.ss{border:1px solid #888;background:#f0f0f0;font:12px "Segoe UI",Arial;margin:16px 0 8px;box-shadow:0 1px 4px #0003;color:#222}.ss .st{background:#fff;padding:6px 10px;border-bottom:1px solid #ccc;font-size:13px}.ss .sb2{padding:10px 14px;line-height:1.9}
+.ss .tr{background:#fff;border:1px solid #ccc;padding:8px 12px;line-height:1.9}.ss .sel{background:#cce8ff}.code{background:#fff;border:1px solid #ccc;padding:8px 10px;font:12px Consolas,monospace;white-space:pre-wrap;line-height:1.5}
+.ss .res{background:#fff;border-top:2px solid #ddd;padding:6px 10px}.ss table{border-collapse:collapse;background:#fff}.ss td,.ss th{border:1px solid #ccc;padding:2px 8px}.ss th{background:#eee}
+</style></head><body>
+<h1>Azure Setup Guide: Subscription, Resource Group, App Service Plan &amp; App Service</h1>
+<div class="index-box"><strong>Index</strong><ol>
+<li><a href="#step-1">Check Active Subscription</a></li>
+<li><a href="#step-2">Create Resource Group (<code>ProductManagement-Development-RG</code>)</a></li>
+<li><a href="#step-3">Create App Service Plan</a></li>
+<li><a href="#step-4">Create App Service (Web App)</a></li>
+<li><a href="#step-5">Set Environment Variables &amp; Connection String</a></li>
+<li><a href="#step-6">Build &amp; Zip the Project (Manual Publish)</a></li>
+<li><a href="#step-7">Deploy the Zip to Azure</a></li>
+<li><a href="#step-8">Restart &amp; Browse the API</a></li>
+<li><a href="#step-9">Publish from Visual Studio (Publish Profile)</a></li>
+<li><a href="#step-10">Create Azure SQL Logical Server (<code>productmanagement-sqlserver-dev</code>)</a></li>
+<li><a href="#step-11">Create Azure SQL Database (<code>ProductManagementDb</code>)</a></li>
+<li><a href="#step-12">Verify Deployment &amp; Add Firewall Rule (Your Public IP)</a></li>
+<li><a href="#step-13">Connect to Azure SQL Database from SSMS</a></li>
+<li><a href="#step-14">Migrate Schema &amp; Data (Generate Scripts &rarr; Run in Azure)</a></li></ol>
+<small>Red numbered boxes in the screenshots mark where to click or what to enter.</small></div>
+
+<div class="step-card" id="step-1"><h2>1. Check Active Subscription</h2>
+<ol><li>Open <a href="https://portal.azure.com" target="_blank">https://portal.azure.com</a> and sign in with your Microsoft Account.</li>
+<li>In the top <strong>Global Search</strong> bar, type <code>Subscriptions</code> and select <strong>Subscriptions</strong>.</li>
+<li>Confirm your active <strong>Pay-As-You-Go</strong> subscription is listed with Status <code>Active</code>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; Subscriptions</div><div class="t">Subscriptions</div>
+<div class="f"><span class="btn o">+ Add</span><span class="btn o">Manage Policies</span></div>
+<table class="tb"><tr><th>Subscription name</th><th>Subscription ID</th><th>My role</th><th>Status</th></tr>
+<tr><td><a class="hl" data-n="3">Pay-As-You-Go</a></td><td>3f9a2c1e-••••-••••-••••-8b7d51a0c2e4</td><td>Account admin</td><td class="status hl" data-n="3">Active</td></tr></table></div></div>
+<div class="cap">Subscriptions blade showing the Pay-As-You-Go subscription as Active</div></div>
+
+<div class="step-card" id="step-2"><h2>2. Create Resource Group (<code>ProductManagement-Development-RG</code>)</h2>
+<ol><li>In the top <strong>Global Search</strong> bar, type <code>Resource groups</code> and select <strong>Resource groups</strong>.</li>
+<li>Initially, the list is empty (<em>No resource groups to display</em>). Click <strong>+ Create</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; Resource groups</div><div class="t">Resource groups</div>
+<div class="f"><span class="btn hl" data-n="2">+ Create</span><span class="btn o">Manage view</span><span class="btn o">Refresh</span></div>
+<div class="empty"><div class="ic">📦</div><b>No resource groups to display</b><br>Organize your Azure resources into logical groups.<br><br><span class="btn">Create</span></div></div></div>
+<div class="cap">Resource groups – empty state</div>
+<ol start="3"><li>On the <strong>Basics</strong> tab, select <strong>Pay-As-You-Go</strong>, enter <code>ProductManagement-Development-RG</code>, and choose <code>(Asia Pacific) Central India</code>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; Resource groups &gt; Create a resource group</div><div class="t">Create a resource group</div>
+<div class="tabs"><span class="a">Basics</span><span>Tags</span><span>Review + create</span></div>
+<div class="f"><label>Subscription <b>*</b></label><div class="v hl" data-n="1">Pay-As-You-Go ⌄</div></div>
+<div class="f"><label>Resource group name <b>*</b></label><div class="v hl" data-n="2">ProductManagement-Development-RG</div></div>
+<div class="f"><label>Region <b>*</b></label><div class="v hl" data-n="3">(Asia Pacific) Central India ⌄</div></div><br>
+<span class="btn o">Review + create</span><span class="btn o">&lt; Previous</span><span class="btn">Next : Tags &gt;</span></div></div>
+<div class="cap">Create a resource group – Basics tab</div>
+<ol start="4"><li>Click <strong>Next : Tags &gt;</strong> and add tags (e.g., <code>Environment: Development</code>, <code>Project: ProductManagement</code>).</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; Resource groups &gt; Create a resource group</div><div class="t">Create a resource group</div>
+<div class="tabs"><span>Basics</span><span class="a">Tags</span><span>Review + create</span></div>
+<table class="tb"><tr><th>Name</th><th>Value</th><th>Resource</th></tr>
+<tr><td><span class="hl" data-n="1">Environment</span></td><td>: <span class="hl" data-n="1">Development</span></td><td>Resource group</td></tr>
+<tr><td><span class="hl" data-n="2">Project</span></td><td>: <span class="hl" data-n="2">ProductManagement</span></td><td>Resource group</td></tr></table><br>
+<span class="btn o hl" data-n="3">Review + create</span><span class="btn o">&lt; Previous</span><span class="btn">Next : Review + create &gt;</span></div></div>
+<div class="cap">Create a resource group – Tags tab</div>
+<ol start="5"><li>Click <strong>Review + create</strong>, verify <em>Validation passed</em>, and click <strong>Create</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; Resource groups &gt; Create a resource group</div><div class="t">Create a resource group</div>
+<div class="tabs"><span>Basics</span><span>Tags</span><span class="a">Review + create</span></div>
+<div class="ok">✔ Validation passed</div>
+<div class="kv"><span>Subscription</span><b>Pay-As-You-Go</b><span>Resource group</span><b>ProductManagement-Development-RG</b><span>Region</span><b>Central India</b><span>Tags</span><b>Environment: Development, Project: ProductManagement</b></div><br>
+<span class="btn hl" data-n="2">Create</span><span class="btn o">&lt; Previous</span></div></div>
+<div class="cap">Create a resource group – Review + create tab</div>
+<ol start="6"><li>Return to <strong>Resource groups</strong> to see <code>ProductManagement-Development-RG</code> listed in <strong>Central India</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; Resource groups</div><div class="t">Resource groups</div>
+<div class="f"><span class="btn">+ Create</span><span class="btn o">Refresh</span></div>
+<table class="tb"><tr><th>Name ↑</th><th>Subscription</th><th>Location</th></tr>
+<tr><td><a class="hl" data-n="1">ProductManagement-Development-RG</a></td><td>Pay-As-You-Go</td><td class="hl" data-n="1">Central India</td></tr></table></div></div>
+<div class="cap">Resource groups list showing ProductManagement-Development-RG</div></div>
+
+<div class="step-card" id="step-3"><h2>3. Create App Service Plan</h2>
+<ol><li>In the top <strong>Global Search</strong> bar, type <code>App Service plans</code> and select <strong>App Service plans</strong>.</li>
+<li>Click <strong>+ Create</strong> at the top-left of the blade.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; App Service plans</div><div class="t">App Service plans</div>
+<div class="f"><span class="btn hl" data-n="2">+ Create</span><span class="btn o">Refresh</span></div>
+<div class="empty"><div class="ic">🗂️</div><b>No app service plans to display</b></div></div></div>
+<div class="cap">App Service plans blade</div>
+<ol start="3"><li>On the <strong>Basics</strong> tab, configure:
+<ul><li><strong>Subscription:</strong> <code>Pay-As-You-Go</code></li><li><strong>Resource Group:</strong> <code>ProductManagement-Development-RG</code></li><li><strong>Name:</strong> <code>ASP-ProductManagementDevRG-b1</code></li><li><strong>Operating System:</strong> <code>Windows</code></li><li><strong>Region:</strong> <code>Central India</code></li><li><strong>Pricing plan:</strong> <code>Basic B1</code> (or <code>Free F1</code>)</li></ul></li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; App Service plans &gt; Create App Service Plan</div><div class="t">Create App Service Plan</div>
+<div class="tabs"><span class="a">Basics</span><span>Tags</span><span>Review + create</span></div>
+<div class="f"><label>Subscription <b>*</b></label><div class="v hl" data-n="1">Pay-As-You-Go ⌄</div></div>
+<div class="f"><label>Resource Group <b>*</b></label><div class="v hl" data-n="2">ProductManagement-Development-RG ⌄</div></div>
+<div class="f"><label>Name <b>*</b></label><div class="v hl" data-n="3">ASP-ProductManagementDevRG-b1</div></div>
+<div class="f"><label>Operating System <b>*</b></label><div class="v hl" data-n="4">○ Linux &nbsp; ◉ Windows</div></div>
+<div class="f"><label>Region <b>*</b></label><div class="v hl" data-n="5">Central India ⌄</div></div>
+<div class="f"><label>Pricing plan <b>*</b></label><div class="v hl" data-n="6">Basic B1 (100 total ACU, 1.75 GB memory) ⌄</div></div><br>
+<span class="btn hl" data-n="7">Review + create</span><span class="btn o">Next : Tags &gt;</span></div></div>
+<div class="cap">Create App Service Plan – Basics tab</div>
+<ol start="4"><li>Click <strong>Review + create</strong>, then click <strong>Create</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; App Service plans &gt; Create App Service Plan</div><div class="t">Create App Service Plan</div>
+<div class="tabs"><span>Basics</span><span>Tags</span><span class="a">Review + create</span></div>
+<div class="ok">✔ Validation passed</div>
+<div class="kv"><span>Name</span><b>ASP-ProductManagementDevRG-b1</b><span>Resource Group</span><b>ProductManagement-Development-RG</b><span>OS / Region</span><b>Windows / Central India</b><span>Pricing plan</span><b>Basic B1</b></div><br>
+<span class="btn hl" data-n="1">Create</span><span class="btn o">&lt; Previous</span></div></div>
+<div class="cap">Create App Service Plan – Review + create tab</div></div>
+
+<div class="step-card" id="step-4"><h2>4. Create App Service (Web App)</h2>
+<ol><li>In the top <strong>Global Search</strong> bar, type <code>App Services</code> and click <strong>+ Create &gt; Web App</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; App Services</div><div class="t">App Services</div>
+<div class="f"><span class="btn hl" data-n="1">+ Create ⌄</span><span class="btn o">Refresh</span></div>
+<div style="width:150px;border:1px solid #ccc;box-shadow:0 2px 6px #0002;font-size:12px;margin-left:6px"><div class="hl" data-n="2" style="padding:6px 10px;background:#eff6ff">Web App</div><div style="padding:6px 10px">Static Web App</div><div style="padding:6px 10px">Web App + Database</div></div></div></div>
+<div class="cap">App Services – Create menu</div>
+<ol start="2"><li>On the <strong>Basics</strong> tab, select <code>ProductManagement-Development-RG</code>, Name <code>productmanagement-api-dev</code>, Runtime <code>.NET 8 (LTS)</code>, Region <code>Central India</code>, and your App Service Plan (<code>ASP-ProductManagementDevRG-b1</code>).</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; App Services &gt; Create Web App</div><div class="t">Create Web App</div>
+<div class="tabs"><span class="a">Basics</span><span>Database</span><span>Deployment</span><span>Networking</span><span>Monitor</span><span>Review + create</span></div>
+<div class="f"><label>Subscription <b>*</b></label><div class="v">Pay-As-You-Go ⌄</div></div>
+<div class="f"><label>Resource Group <b>*</b></label><div class="v hl" data-n="1">ProductManagement-Development-RG ⌄</div></div>
+<div class="f"><label>Name <b>*</b></label><div class="v hl" data-n="2">productmanagement-api-dev</div><small>.azurewebsites.net</small></div>
+<div class="f"><label>Publish <b>*</b></label><div class="v">◉ Code &nbsp; ○ Container</div></div>
+<div class="f"><label>Runtime stack <b>*</b></label><div class="v hl" data-n="3">.NET 8 (LTS) ⌄</div></div>
+<div class="f"><label>Operating System <b>*</b></label><div class="v">○ Linux &nbsp; ◉ Windows</div></div>
+<div class="f"><label>Region <b>*</b></label><div class="v hl" data-n="4">Central India ⌄</div></div>
+<div class="f"><label>Windows Plan <b>*</b></label><div class="v hl" data-n="5">ASP-ProductManagementDevRG-b1 (B1) ⌄</div></div><br>
+<span class="btn">Review + create</span><span class="btn o">Next : Database &gt;</span></div></div>
+<div class="cap">Create Web App – Basics tab</div>
+<ol start="3"><li>Click <strong>Review + create</strong> &gt; <strong>Create</strong>, then click <strong>Go to resource</strong> to verify your App Service Overview (<code>productmanagement-api-dev.azurewebsites.net</code>).</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; Microsoft.Web | Overview</div><div class="t">✔ Your deployment is complete</div>
+<div class="ok">Deployment name: Microsoft.Web-WebApp · Resource group: ProductManagement-Development-RG</div>
+<span class="btn hl" data-n="1">Go to resource</span></div></div>
+<div class="cap">Deployment complete – click Go to resource</div>
+<div class="az"><div class="row"><div class="side"><b>productmanagement-api-dev</b><br>Overview<br>Activity log<br>Deployment Center<br>Configuration<br>Log stream</div>
+<div class="pg" style="flex:1"><div class="cr">Home &gt; App Services</div><div class="t">productmanagement-api-dev <small style="font-weight:400;color:#666">App Service</small></div>
+<div class="f"><span class="btn o">Browse</span><span class="btn o">Stop</span><span class="btn o">Restart</span></div>
+<div class="kv"><span>Resource group</span><b>ProductManagement-Development-RG</b><span>Status</span><b class="status">Running</b><span>Location</span><b>Central India</b><span>App Service Plan</span><b>ASP-ProductManagementDevRG-b1 (B1)</b><span>Default domain</span><b class="hl" data-n="1" style="color:#0078d4">productmanagement-api-dev.azurewebsites.net</b><span>Runtime</span><b>.NET 8 (Windows)</b></div></div></div></div>
+<div class="cap">App Service Overview for productmanagement-api-dev</div></div>
+
+
+<script>
+const N=(x,n)=>`<span class="hl" data-n="${n}">${x}</span>`;
+const AP=(on,body,tabs,cmd)=>{const it=['Overview','Activity log','Access control (IAM)','§Settings','Environment variables','Configuration','§Monitoring','App Service logs','Log stream','§Development Tools','Advanced Tools'].map(x=>x[0]=='§'?`<b>${x.slice(1)}</b>`:x==on?`<div class="on">${N(x,1)}</div>`:`<div>${x}</div>`).join('');
+return `<div class="az"><div class="row"><div class="side"><b>productmanagement-api-dev</b>${it}</div><div style="flex:1"><div class="pg"><div class="cr">Home &gt; App Services &gt; productmanagement-api-dev</div><div class="t">productmanagement-api-dev | ${on}</div></div>${cmd?`<div class="cmd">${cmd}</div>`:''}<div class="pg">${tabs?`<div class="tabs">${tabs}</div>`:''}${body}</div></div></div></div>`};
+</script>
+
+<div class="step-card" id="step-5"><h2>5. Set Environment Variables &amp; Connection String</h2>
+<p>Values set in the portal automatically <strong>override</strong> <code>appsettings.json</code> and <code>appsettings.Production.json</code>.</p>
+<ol><li>Open <strong>ProductManagement-Development-RG</strong> &rarr; your App Service <code>productmanagement-api-dev</code>.</li>
+<li>In the left menu, click <strong>Settings &rarr; Environment variables</strong>.</li>
+<li>On the <strong>App settings</strong> tab click <strong>+ Add</strong> for each row below. These map to your <code>appsettings.Production.json</code>; use double underscore <code>__</code> for nested JSON keys (e.g. <code>PaymentGateway:ApiKey</code> &rarr; <code>PaymentGateway__ApiKey</code>). <code>ConnectionStrings:DefaultConnection</code> goes in the Connection strings tab (next step), and replace every <code>&lt;...&gt;</code> with your real value, then <strong>Apply</strong> &rarr; <strong>Confirm</strong>.</li></ol>
+<script>document.write(AP('Environment variables',`<table class="tb"><tr><th>Name</th><th>Value</th><th>Deployment slot setting</th></tr>
+<tr><td>${N('ASPNETCORE_ENVIRONMENT',2)}</td><td>Production</td><td>☐</td></tr><tr><td>PaymentGateway__ApiKey</td><td>&lt;your-payment-api-key&gt;</td><td>☐</td></tr><tr><td>ApplicationSettings__ApplicationName</td><td>Product API - Production</td><td>☐</td></tr><tr><td>ApplicationSettings__SupportEmail</td><td>&lt;your-support-email&gt;</td><td>☐</td></tr><tr><td>ExternalServices__StudentPortalBaseUrl</td><td>https://Product.com</td><td>☐</td></tr></table><br>${N('<span class="btn">Apply</span>',3)}<span class="btn o">Discard</span>`,'<span class="a">App settings</span><span>Connection strings</span><span>.env file</span>',`${N('+ Add',2)}<span>Refresh</span><span>Show values</span>`))</script>
+<div class="cap">Settings &rarr; Environment variables &rarr; App settings</div>
+<ol start="4"><li>Open the <strong>Connection strings</strong> tab, click <strong>+ Add</strong>, and fill: Name <code>DefaultConnection</code>, your Azure SQL connection string as Value, Type <code>SQLAzure</code>. Click <strong>OK</strong>, then <strong>Apply</strong> &rarr; <strong>Confirm</strong>.</li></ol>
+<script>document.write(`<div class="az"><div class="row"><div class="pg" style="flex:1"><div class="t">Environment variables</div><div class="tabs"><span>App settings</span><span class="a">Connection strings</span></div>
+<table class="tb"><tr><th>Name</th><th>Value</th><th>Type</th></tr><tr><td colspan=3 style="color:#888">No connection strings</td></tr></table></div>
+<div class="blade"><b style="font-size:15px">Add/Edit connection string</b><div class="f" style="display:block"><label>Name <b>*</b></label><div class="v hl" data-n="1">DefaultConnection</div></div>
+<div class="f" style="display:block"><label>Value <b>*</b></label><div class="v hl" data-n="2" style="height:60px;font-size:11px;word-break:break-all">Server=tcp:&lt;your-sql-server&gt;.database.windows.net,1433;Initial Catalog=ProductManagementDb;User ID=&lt;user&gt;;Password=&lt;password&gt;;Encrypt=True;</div></div>
+<div class="f" style="display:block"><label>Type <b>*</b></label><div class="v hl" data-n="3">SQLAzure ⌄</div></div><br>${N('<span class="btn">OK</span>',4)}<span class="btn o">Cancel</span></div></div></div>`)</script>
+<div class="cap">Add/Edit connection string panel</div>
+<ol start="5"><li>If you use Azure SQL: open your <strong>SQL server &rarr; Security &rarr; Networking</strong> and tick <strong>Allow Azure services and resources to access this server</strong>, then <strong>Save</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL servers &gt; your-sql-server</div><div class="t">your-sql-server | Networking</div><div class="tabs"><span class="a">Public access</span><span>Private access</span></div>
+<div class="f"><label>Public network access</label><div class="v">◉ Selected networks</div></div><b>Exceptions</b>
+<div class="f">${N('<span class="chk">✔</span>',1)}Allow Azure services and resources to access this server</div><br>${N('<span class="btn">Save</span>',2)}</div></div>
+<div class="cap">Azure SQL server &rarr; Networking</div></div>
+
+<div class="step-card" id="step-6"><h2>6. Build &amp; Zip the Project (Manual Publish)</h2>
+<ol><li>Open PowerShell in the project folder (<code>ProductManagementApi</code>) and publish a Release build to <code>./publish</code>.</li></ol>
+<div class="term"><div class="tt">Windows PowerShell</div>PS T:\...\ProductManagementApi\ProductManagementApi&gt; <span class="hl" data-n="1">dotnet publish -c Release -o ./publish</span>
+Determining projects to restore...
+All projects are up-to-date for restore.
+ProductManagementApi -&gt; T:\...\bin\Release\net8.0\ProductManagementApi.dll
+ProductManagementApi -&gt; T:\...\ProductManagementApi\publish\
+PS T:\...\ProductManagementApi\ProductManagementApi&gt; _</div>
+<div class="cap">dotnet publish (Visual Studio alternative: right-click project &rarr; Publish &rarr; Folder &rarr; Release)</div>
+<ol start="2"><li>Zip the <strong>contents</strong> of <code>publish</code>, not the folder itself. <code>ProductManagementApi.dll</code>, <code>appsettings.json</code> and <code>web.config</code> must be at the <strong>root</strong> of the zip.</li></ol>
+<div class="term"><div class="tt">Windows PowerShell</div>PS ...&gt; <span class="hl" data-n="1">Compress-Archive -Path .\publish\* -DestinationPath .\publish.zip -Force</span>
+PS ...&gt; _
+
+<span style="color:#9ef">publish.zip</span>   <span style="color:#7f7">✔ Correct – files at root:</span> ProductManagementApi.dll · appsettings.json · appsettings.Production.json · web.config
+                <span style="color:#f88">✘ Wrong – extra top-level "publish\" folder inside the zip</span></div>
+<div class="cap">Create publish.zip</div></div>
+
+<div class="step-card" id="step-7"><h2>7. Deploy the Zip to Azure</h2>
+<p><strong>Option A – Kudu Zip Push Deploy (browser)</strong></p>
+<ol><li>In your App Service, open <strong>Development Tools &rarr; Advanced Tools</strong> and click <strong>Go &rarr;</strong> (or browse to <code>https://productmanagement-api-dev.scm.azurewebsites.net/ZipDeployUI</code>).</li></ol>
+<script>document.write(AP('Advanced Tools',`<p>Advanced Tools (Kudu) provides advanced features for your App Service, such as debug console, process explorer, and deployment tools.</p>${N('<span class="btn">Go &rarr;</span>',2)}`))</script>
+<div class="cap">Advanced Tools &rarr; Go</div>
+<ol start="2"><li>In Kudu choose <strong>Tools &rarr; Zip Push Deploy</strong>, then drag <code>publish.zip</code> from File Explorer onto the file-list area under <code>/wwwroot</code>.</li></ol>
+<div class="win"><div class="kb"><b>Kudu</b><span>Environment</span><span>Debug console ⌄</span>${N('<span>Tools ⌄</span>',1)}<span>Site extensions</span></div>
+<div style="padding:12px 16px"><div class="menu"><div>Process explorer</div><div>WebJobs</div><div class="hl" data-n="1" style="background:#eef">Zip Push Deploy</div><div>Download deployments</div></div>
+<div class="drop hl" data-n="2">📁 Drag here to upload and unzip → <b>/wwwroot</b><br><small>publish.zip</small></div></div></div>
+<div class="cap">Kudu &rarr; Tools &rarr; Zip Push Deploy</div>
+<ol start="3"><li>Wait for the log: <em>Created via a push deployment</em>, <em>Triggering recycle</em>, <em>Deployment successful</em>.</li></ol>
+<div class="win"><div class="kb"><b>Kudu</b><span>Deployments</span></div><div style="padding:14px 16px"><b>Deployment successful</b><div class="ok">✔ Active · <small>Created via a push deployment</small></div>
+<div class="term" style="margin:6px 0">Updating submodules.
+Preparing deployment for commit id 'a1b2c3d4e5'.
+Triggering recycle (preview mode disabled).
+Deployment successful.</div></div></div>
+<div class="cap">Deployment successful</div>
+<p><strong>Option B – Azure CLI</strong></p>
+<div class="term"><div class="tt">Windows PowerShell</div>PS ...&gt; <span class="hl" data-n="1">az login</span>
+PS ...&gt; <span class="hl" data-n="2">az webapp deploy --resource-group ProductManagement-Development-RG --name productmanagement-api-dev --src-path .\publish.zip --type zip</span>
+Initiating deployment
+Deploying from local path: .\publish.zip
+Polling the status of sync deployment. Deployment successful.</div></div>
+
+<div class="step-card" id="step-8"><h2>8. Restart &amp; Browse the API</h2>
+<ol><li>On the App Service <strong>Overview</strong> page click <strong>Restart</strong> (to load the new settings and code), confirm, then click the <strong>Default domain</strong> link.</li></ol>
+<script>document.write(AP('Overview',`<div class="kv"><span>Resource group</span><b>ProductManagement-Development-RG</b><span>Status</span><b class="status">Running</b><span>Default domain</span>${N('<b style="color:#0078d4">productmanagement-api-dev.azurewebsites.net</b>',2)}<span>Runtime</span><b>.NET 8 (Windows)</b></div>`,'',`<span>Browse</span><span>Stop</span>${N('<span>↻ Restart</span>',1)}<span>Delete</span>`))</script>
+<div class="cap">Overview &rarr; Restart &amp; Default domain</div>
+<ol start="2"><li>Because <code>Program.cs</code> enables Swagger without an environment check, it works in Production. Test: <code>/swagger/index.html</code>, <code>/api/Products</code>, <code>/api/Categories</code>.</li></ol>
+<div class="win sw"><div style="background:#f3f3f3;padding:5px 10px;font-size:12px;color:#444;border-bottom:1px solid #ddd">🔒 <span class="hl" data-n="1">https://productmanagement-api-dev.azurewebsites.net/swagger/index.html</span></div>
+<div class="tp">swagger &nbsp;<span style="color:#fff;font-weight:400;font-size:12px">ProductManagementApi v1</span></div>
+<div style="padding:8px 0"><b style="margin:0 14px">Categories</b><div class="op"><b>GET</b>/api/Categories</div><b style="margin:0 14px">Products</b><div class="op"><b>GET</b>/api/Products</div></div></div>
+<div class="cap">Swagger UI on the deployed API</div>
+<ol start="3"><li>If something fails, open <strong>Monitoring &rarr; Log stream</strong> to see the Serilog console logs live.</li></ol>
+<script>document.write(AP('Log stream',`<div class="term" style="margin:0">2026-11-29 10:42:11 [INF] Application started. Press Ctrl+C to shut down.
+2026-11-29 10:42:11 [INF] Hosting environment: Production
+2026-11-29 10:42:11 [INF] Content root path: D:\home\site\wwwroot</div>`))</script>
+<div class="cap">Monitoring &rarr; Log stream</div></div>
+
+<script>
+const DG=(h,st,i,body,btns)=>`<div class="vs"><div class="vt"><span>File</span><span>Edit</span><span>View</span><span>Build</span><span>Debug</span><b>ProductManagementApi - Microsoft Visual Studio</b></div><div class="vb"><div class="dlg"><div class="dh">${h}</div><div class="dm"><div class="ds">${st.map((x,k)=>k==i?`<div class="a">● ${x}</div>`:`<div>○ ${x}</div>`).join('')}</div><div class="dbd">${body}</div></div><div class="df">${btns}</div></div></div></div>`;
+const ST=['Target','Specific target','Instance','API Management','Finish'];
+</script>
+<div class="step-card" id="step-9"><h2>9. Publish from Visual Studio (Publish Profile)</h2>
+<p>This is the alternative to the manual zip: Visual Studio builds the project in Release mode and deploys it straight to the <strong>Windows</strong> App Service created above. It also saves a <strong>publish profile</strong> so later deployments are one click.</p>
+<ol><li>Open the solution in Visual Studio. In <strong>Solution Explorer</strong>, right-click the <code>ProductManagementApi</code> project and click <strong>Publish...</strong></li></ol>
+<div class="vs"><div class="vt"><span>File</span><span>Edit</span><span>View</span><span>Build</span><b>ProductManagementApi - Microsoft Visual Studio</b></div><div class="vb"><div class="se"><b>Solution Explorer</b><br>▸ Solution 'ProductManagementApi' (1 of 1 project)<br><div class="sel">▾ ProductManagementApi</div>&nbsp;&nbsp;▸ Connected Services<br>&nbsp;&nbsp;▸ Dependencies<br>&nbsp;&nbsp;▸ Controllers<br>&nbsp;&nbsp;&nbsp;&nbsp;Program.cs · appsettings.json</div>
+<div class="cm"><div>Build</div><div>Rebuild</div><div>Clean</div><div class="hl" data-n="1" style="background:#094771">Publish...</div><div>Add &#9656;</div><div>Manage NuGet Packages...</div></div></div></div>
+<div class="cap">Solution Explorer &rarr; right-click project &rarr; Publish</div>
+<ol start="2"><li>On the <strong>Publish</strong> page click <strong>Add a publish profile</strong>. For <strong>Target</strong> choose <strong>Azure</strong> and click <strong>Next</strong>.</li></ol>
+<script>document.write(DG('Publish',ST,0,`<b>Where are you publishing today?</b><div class="li hl" data-n="1">☁ Azure &mdash; Azure App Service, Container Apps, VMs</div><div class="li">🐳 Docker Container Registry</div><div class="li">🌐 Web Server (IIS)</div><div class="li">📁 Folder</div><div class="li">⬆ Import Profile</div>`,`<span class="btn o">Close</span> ${N('<span class="btn">Next</span>',2)}`))</script>
+<div class="cap">Publish &rarr; Target: Azure</div>
+<ol start="3"><li>For <strong>Specific target</strong> select <strong>Azure App Service (Windows)</strong> and click <strong>Next</strong>.</li></ol>
+<script>document.write(DG('Publish',ST,1,`<b>Which Azure service would you like to use to host your application?</b><div class="li on hl" data-n="1">Azure App Service (Windows)<br><small>Windows hosting for web apps and APIs</small></div><div class="li">Azure App Service (Linux)</div><div class="li">Azure Container Apps (Linux)</div><div class="li">Azure Virtual Machines</div>`,`<span class="btn o">Back</span> ${N('<span class="btn">Next</span>',2)}`))</script>
+<div class="cap">Specific target: Azure App Service (Windows)</div>
+<ol start="4"><li>On <strong>Instance</strong>, sign in if asked, choose <strong>Pay-As-You-Go</strong>, expand <code>ProductManagement-Development-RG</code>, select <code>productmanagement-api-dev</code> and click <strong>Next</strong>.</li></ol>
+<script>document.write(DG('Publish',ST,2,`<div class="f"><label>Account</label><div class="v">you@outlook.com ⌄</div></div><div class="f"><label>Subscription</label><div class="v hl" data-n="1">Pay-As-You-Go ⌄</div></div><b>App Service instances</b><div class="li">▾ ProductManagement-Development-RG</div><div class="li on hl" data-n="2" style="margin-left:22px">productmanagement-api-dev &nbsp; <small>.NET 8 · Windows · Central India</small></div>`,`<span class="btn o">Back</span> ${N('<span class="btn">Next</span>',3)}`))</script>
+<div class="cap">Instance: select the existing Web App</div>
+<ol start="5"><li>The <strong>API Management</strong> page is not needed for this deployment. Tick <strong>Skip this step</strong> and click <strong>Finish</strong>.</li></ol>
+<script>document.write(DG('Publish',ST,3,`<b>Azure API Management</b><p>Publish your API to API Management so it can be secured and shared (optional).</p>${N('<span class="chk">✔</span>Skip this step',1)}`,`<span class="btn o">Back</span> ${N('<span class="btn">Finish</span>',2)}`))</script>
+<div class="cap">API Management: skip and Finish</div>
+<ol start="6"><li>The publish profile is created and saved (<code>Properties\PublishProfiles\*.pubxml</code>). Make sure <strong>Configuration</strong> is <code>Release</code>, then click <strong>Publish</strong>.</li></ol>
+<div class="vs"><div class="vt"><b>ProductManagementApi - Microsoft Visual Studio</b></div><div class="vb"><div class="dlg" style="margin:10px"><div class="dh">Publish &nbsp;<small style="font-weight:400">productmanagement-api-dev - Zip Deploy</small></div><div class="dbd"><div class="f"><span class="btn hl" data-n="3">Publish</span><span class="btn o">New</span><span class="btn o">Show all settings</span></div>
+<div class="kv"><span>Name</span><b>productmanagement-api-dev - Zip Deploy</b><span>Site URL</span><b style="color:#0078d4">https://productmanagement-api-dev.azurewebsites.net</b><span>Configuration</span><b class="hl" data-n="1">Release | Any CPU</b><span>Target framework</span><b>net8.0</b><span>Deployment mode</span><b>Framework-dependent</b><span>Target runtime</span><b class="hl" data-n="2">Portable</b></div></div></div></div></div>
+<div class="cap">Publish profile summary</div>
+<ol start="7"><li>Visual Studio builds, deploys to Azure and opens the site. The Output window shows <strong>Publish succeeded</strong>. For later changes, open <strong>Publish</strong> again, select this same profile and click <strong>Publish</strong>.</li></ol>
+<div class="vs"><div class="vt"><b>Output &mdash; Show output from: Build</b></div><div style="padding:10px 14px;font:12px Consolas,monospace;line-height:1.6">1&gt;------ Publish started: Project: ProductManagementApi, Configuration: Release Any CPU ------<br>Build succeeded.<br>Web App was published successfully https://productmanagement-api-dev.azurewebsites.net/<br><span class="hl" data-n="1" style="color:#7ee787">========== Publish: 1 succeeded, 0 failed, 0 skipped ==========</span></div></div>
+<div class="cap">Output window: Publish succeeded</div>
+<p><strong>Tip:</strong> app settings and the connection string from Step 5 stay in Azure, so Visual Studio only deploys the code. Then browse <code>/swagger/index.html</code> as in Step 8.</p></div>
+
+<div class="step-card" id="step-10"><h2>10. Create Azure SQL Logical Server (<code>productmanagement-sqlserver-dev</code>)</h2>
+<p>An Azure <strong>SQL logical server</strong> is the parent that manages the server name, admin login, password and firewall. Think of it as the <em>apartment building</em>; the Azure SQL Database (Step 11) is one <em>flat</em> inside it. The database cannot exist without the server, so we create the server first.</p>
+<ol><li>In the top <strong>Global Search</strong> bar type <code>SQL servers</code> and select <strong>SQL servers</strong> (the logical server, not &ldquo;SQL virtual machines&rdquo;). Click <strong>+ Create</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL servers</div><div class="t">SQL servers</div><div class="f"><span class="hl" data-n="1"><span class="btn">+ Create</span></span><span class="btn o">Refresh</span></div><div class="empty"><div class="ic">🗄️</div><b>No SQL servers to display</b></div></div></div>
+<div class="cap">SQL servers &rarr; + Create</div>
+<ol start="2"><li>On the <strong>Basics</strong> tab fill: Subscription <code>Pay-As-You-Go</code>, Resource group <code>ProductManagement-Development-RG</code>, Server name <code>productmanagement-sqlserver-dev</code> (must be globally unique, lowercase), Location <code>(Asia Pacific) Central India</code> (same as the Web App).</li>
+<li>Under <strong>Authentication</strong> choose <strong>Use SQL authentication</strong>, enter Server admin login <code>sqladminuser</code> and a strong password, then confirm the password.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL servers &gt; Create SQL Database Server</div><div class="t">Create SQL Database Server</div><div class="tabs"><span class="a">Basics</span><span>Networking</span><span>Security</span><span>Additional settings</span><span>Tags</span><span>Review + create</span></div><div class="f"><label>Subscription <b>*</b></label><div class="v hl" data-n="1">Pay-As-You-Go ⌄</div></div><div class="f"><label>Resource group <b>*</b></label><div class="v hl" data-n="2">ProductManagement-Development-RG ⌄</div></div><div class="f"><label>Server name <b>*</b></label><div class="v hl" data-n="3">productmanagement-sqlserver-dev<small style="color:#666"> .database.windows.net</small></div></div><div class="f"><label>Location <b>*</b></label><div class="v hl" data-n="4">(Asia Pacific) Central India ⌄</div></div><b>Authentication</b><div class="f"><label>Authentication method <b>*</b></label><div class="v hl" data-n="5">◉ Use SQL authentication &nbsp; ○ Use Microsoft Entra-only &nbsp;</div></div><div class="f"><label>Server admin login <b>*</b></label><div class="v hl" data-n="6">sqladminuser</div></div><div class="f"><label>Password <b>*</b></label><div class="v hl" data-n="7">••••••••••••</div></div><div class="f"><label>Confirm password <b>*</b></label><div class="v hl" data-n="7">••••••••••••</div></div><br><span class="btn o">Review + create</span><span class="btn">Next : Networking &gt;</span></div></div>
+<div class="cap">Create SQL Database Server &ndash; Basics</div>
+<ol start="4"><li>Click <strong>Next : Networking</strong>. Set <strong>Allow Azure services and resources to access this server</strong> = <code>Yes</code> (so the App Service can connect) and <strong>Add current client IP address</strong> = <code>Yes</code> (so SSMS on your PC can connect). Keep <strong>Connectivity method</strong> as public endpoint.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL servers &gt; Create SQL Database Server</div><div class="t">Create SQL Database Server</div><div class="tabs"><span>Basics</span><span class="a">Networking</span><span>Security</span><span>Additional settings</span><span>Tags</span><span>Review + create</span></div><b>Network connectivity</b><div class="f"><label>Connectivity method <b>*</b></label><div class="v hl" data-n="1">◉ Public endpoint &nbsp; ○ Private endpoint</div></div><b>Firewall rules</b><div class="f"><label>Allow Azure services and resources to access this server <b>*</b></label><div class="v hl" data-n="2">◉ Yes &nbsp; ○ No</div></div><div class="f"><label>Add current client IP address <b>*</b></label><div class="v hl" data-n="3">◉ Yes &nbsp; ○ No</div></div><br><span class="btn o">Review + create</span><span class="btn">Next : Security &gt;</span></div></div>
+<div class="cap">Networking tab &ndash; firewall settings</div>
+<ol start="5"><li>Leave Security and Additional settings as default (optionally add tags <code>Environment: Development</code>, <code>Project: ProductManagement</code>). Click <strong>Review + create</strong>, check <em>Validation passed</em> and click <strong>Create</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL servers &gt; Create SQL Database Server</div><div class="t">Create SQL Database Server</div><div class="tabs"><span>Basics</span><span>Networking</span><span>Security</span><span>Additional settings</span><span>Tags</span><span class="a">Review + create</span></div><div class="ok">✔ Validation passed</div><div class="kv"><span>Server name</span><b>productmanagement-sqlserver-dev</b><span>Resource group</span><b>ProductManagement-Development-RG</b><span>Location</span><b>Central India</b><span>Authentication</span><b>SQL authentication (sqladminuser)</b><span>Allow Azure services</span><b>Yes</b><span>Add current client IP</span><b>Yes</b></div><br><span class="hl" data-n="1"><span class="btn">Create</span></span><span class="btn o">&lt; Previous</span></div></div>
+<div class="cap">Review + create &rarr; Create</div>
+<ol start="6"><li>When the deployment finishes, click <strong>Go to resource</strong>. The server is now ready, but it holds no database yet.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; Microsoft.SqlServer | Overview</div><div class="t">✔ Your deployment is complete</div><div class="ok">Microsoft.SQLServer · Resource group: ProductManagement-Development-RG</div><table class="tb"><tr><th>Resource</th><th>Type</th><th>Status</th></tr><tr><td>productmanagement-sqlserver-dev</td><td>Microsoft.Sql/servers</td><td class="status">Created</td></tr></table><br><span class="hl" data-n="1"><span class="btn">Go to resource</span></span></div></div>
+<div class="cap">Logical server deployment complete</div></div>
+
+<div class="step-card" id="step-11"><h2>11. Create Azure SQL Database (<code>ProductManagementDb</code>)</h2>
+<p>Now create the actual database for the Product API inside the logical server from Step 10. This is the database name used in the <code>DefaultConnection</code> string in Step 5.</p>
+<ol><li>In the top <strong>Global Search</strong> bar type <code>SQL databases</code> and select <strong>SQL databases</strong>. Click <strong>+ Create</strong> &rarr; <strong>SQL database</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL databases</div><div class="t">SQL databases</div><div class="f"><span class="hl" data-n="1"><span class="btn">+ Create ⌄</span></span><span class="btn o">Refresh</span></div><div class="menu"><div class="hl" data-n="2" style="background:#eef">SQL database</div><div>SQL database (Free offer)</div><div>SQL elastic pool</div></div></div></div>
+<div class="cap">SQL databases &rarr; + Create &rarr; SQL database</div>
+<ol start="2"><li>On <strong>Basics</strong> choose Subscription <code>Pay-As-You-Go</code> and Resource group <code>ProductManagement-Development-RG</code>.</li>
+<li>Enter Database name <code>ProductManagementDb</code>. For <strong>Server</strong> click the dropdown and select <code>productmanagement-sqlserver-dev (Central India)</code> created in Step 10.</li>
+<li>Set <strong>Want to use SQL elastic pool?</strong> = <code>No</code> and <strong>Workload environment</strong> = <code>Development</code>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL databases &gt; Create SQL Database</div><div class="t">Create SQL Database</div><div class="tabs"><span class="a">Basics</span><span>Networking</span><span>Security</span><span>Additional settings</span><span>Tags</span><span>Review + create</span></div><b>Project details</b><div class="f"><label>Subscription <b>*</b></label><div class="v">Pay-As-You-Go ⌄</div></div><div class="f"><label>Resource group <b>*</b></label><div class="v hl" data-n="1">ProductManagement-Development-RG ⌄</div></div><b>Database details</b><div class="f"><label>Database name <b>*</b></label><div class="v hl" data-n="2">ProductManagementDb</div></div><div class="f"><label>Server <b>*</b></label><div class="v hl" data-n="3">productmanagement-sqlserver-dev (Central India) ⌄</div></div><div class="f"><label>Want to use SQL elastic pool? <b>*</b></label><div class="v hl" data-n="4">○ Yes &nbsp; ◉ No</div></div><div class="f"><label>Workload environment <b>*</b></label><div class="v hl" data-n="5">◉ Development &nbsp; ○ Production</div></div></div></div>
+<div class="cap">Create SQL Database &ndash; Project &amp; Database details</div>
+<ol start="5"><li>Under <strong>Compute + storage</strong> click <strong>Configure database</strong>. For learning/dev pick <strong>General Purpose &ndash; Serverless</strong> (auto-pause saves cost; or <strong>Basic</strong> DTU for the cheapest fixed cost), then <strong>Apply</strong>. Set <strong>Backup storage redundancy</strong> = <code>Locally-redundant</code>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL databases &gt; Create SQL Database</div><div class="t">Create SQL Database</div><div class="tabs"><span class="a">Basics</span><span>Networking</span><span>Security</span><span>Additional settings</span><span>Tags</span><span>Review + create</span></div><div class="f"><label>Compute + storage <b>*</b></label><div class="v hl" data-n="1">General Purpose - Serverless: Standard-series (Gen5), 1 vCore, 32 GB storage</div></div><div style="margin-left:160px"><span class="hl" data-n="2"><span class="btn o">Configure database</span></span></div><div class="f"><label>Backup storage redundancy <b>*</b></label><div class="v hl" data-n="3">◉ Locally-redundant &nbsp; ○ Zone &nbsp; ○ Geo</div></div><div class="ok" style="max-width:420px">Estimated cost / month: shown in the Cost summary on the right</div></div></div>
+<div class="cap">Compute + storage &ndash; Configure database</div>
+<ol start="6"><li>Keep the Networking, Security and Additional settings tabs as default (data source = <strong>None</strong>, because the schema and data are migrated later). Click <strong>Review + create</strong> &rarr; <strong>Create</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL databases &gt; Create SQL Database</div><div class="t">Create SQL Database</div><div class="tabs"><span>Basics</span><span>Networking</span><span>Security</span><span>Additional settings</span><span>Tags</span><span class="a">Review + create</span></div><div class="ok">✔ Validation passed</div><div class="kv"><span>Database name</span><b>ProductManagementDb</b><span>Server</span><b>productmanagement-sqlserver-dev</b><span>Resource group</span><b>ProductManagement-Development-RG</b><span>Compute + storage</span><b>General Purpose Serverless, 1 vCore</b><span>Data source</span><b>None</b></div><br><span class="hl" data-n="1"><span class="btn">Create</span></span><span class="btn o">&lt; Previous</span></div></div>
+<div class="cap">Review + create &rarr; Create</div>
+<ol start="7"><li>After <em>Your deployment is complete</em>, click <strong>Go to resource</strong>. The database overview shows Status <code>Online</code>.</li>
+<li>Copy the connection string: left menu <strong>Settings &rarr; Connection strings</strong> &rarr; <strong>ADO.NET (SQL authentication)</strong>. Replace <code>{your_password}</code> with your admin password and paste it as the <code>DefaultConnection</code> value in <strong>Step 5</strong>.</li></ol>
+<div class="az"><div class="row"><div class="side"><b>ProductManagementDb</b><div>Overview</div><div>Query editor (preview)</div><b>Settings</b><div class="on"><span class="hl" data-n="1">Connection strings</span></div><div>Compute + storage</div><b>Security</b><div>Networking</div></div>
+<div style="flex:1"><div class="pg"><div class="cr">Home &gt; SQL databases &gt; ProductManagementDb</div><div class="t">ProductManagementDb | Connection strings</div><div class="tabs"><span class="a">ADO.NET</span><span>JDBC</span><span>ODBC</span><span>PHP</span><span>Go</span></div>
+<div class="v hl" data-n="2" style="max-width:none;font-size:11px;word-break:break-all">Server=tcp:productmanagement-sqlserver-dev.database.windows.net,1433;Initial Catalog=ProductManagementDb;Persist Security Info=False;User ID=sqladminuser;Password={your_password};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;</div></div></div></div></div>
+<div class="cap">Database &rarr; Connection strings &rarr; ADO.NET (SQL authentication)</div>
+<p><strong>Next:</strong> migrate your local schema and data into <code>ProductManagementDb</code> (SSMS &rarr; Tasks &rarr; Generate Scripts: schema first, then data) and then browse <code>/api/Products</code>.</p></div>
+
+<div class="step-card" id="step-12"><h2>12. Verify Deployment &amp; Add Firewall Rule (Your Public IP)</h2>
+<ol><li>After <strong>Create</strong>, wait until the page says <strong>Your deployment is complete</strong> and the database resource shows <code>Created</code>. Click <strong>Go to resource</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; Microsoft.SQLDatabase | Overview</div><div class="t">✔ Your deployment is complete</div></div><div class="pg"><div class="ok">Resource group: ProductManagement-Development-RG</div><table class="tb"><tr><th></th><th>Resource</th><th>Type</th><th>Status</th></tr><tr><td class="status">✔</td><td>ProductManagementDb</td><td>Microsoft.Sql/servers/databases</td><td class="status hl" data-n="1">Created</td></tr></table><br><span class="hl" data-n="2"><span class="btn">Go to resource</span></span></div></div>
+<div class="cap">Deployment complete &ndash; the database is created under the existing logical server</div>
+<ol start="2"><li>On the database <strong>Overview</strong>, check Status is <code>Online</code> and Location <code>Central India</code>. In the top menu click <strong>Set server firewall</strong>. Firewall rules are managed at the <em>server</em> level, so this opens the server&rsquo;s <strong>Networking</strong> page.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; SQL databases &gt; ProductManagementDb</div><div class="t">ProductManagementDb (productmanagement-sqlserver-dev/ProductManagementDb) <small style="font-weight:400;color:#666">SQL database</small></div></div><div class="cmd"><span>Copy</span><span>Restore</span><span>Export</span><span class="hl" data-n="1"><span>🛡 Set server firewall</span></span><span>Delete</span><span>Open in ⌄</span></div><div class="pg"><div class="kv"><span>Resource group</span><b style="color:#0078d4">ProductManagement-Development-RG</b><span>Server name</span><b style="color:#0078d4">productmanagement-sqlserver-dev.database.windows.net</b><span>Status</span><b class="status">Online</b><span>Connection strings</span><b style="color:#0078d4">Show database connection strings</b><span>Location</span><b>Central India</b><span>Pricing tier</span><b style="color:#0078d4">General Purpose - Serverless</b></div></div></div>
+<div class="cap">Database Overview &rarr; Set server firewall</div>
+<ol start="3"><li>On <strong>Networking &rarr; Public access</strong>, keep <strong>Selected networks</strong> (safer than opening the server to everyone; only IPs you add can connect).</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; ... &gt; productmanagement-sqlserver-dev</div><div class="t">productmanagement-sqlserver-dev | Networking <small style="font-weight:400;color:#666">SQL server</small></div></div><div class="pg"><div class="tabs"><span class="a">Public access</span><span>Private access</span><span>Connectivity</span></div><b>Public network access</b><div class="f"><label></label><div>○ Disable<br><span class="hl" data-n="1">◉ Selected networks</span></div></div><div class="ok" style="background:#eff6ff;border-color:#0078d4">Connections from the IP addresses configured in the Firewall rules section below will have access to this database. By default, no public IP addresses are allowed.</div></div></div>
+<div class="cap">Networking &rarr; Public access &rarr; Selected networks</div>
+<p><strong>How to find your public IP address:</strong> open Google Chrome and go to <a href="https://www.whatismyip.com/" target="_blank">https://www.whatismyip.com/</a> (or search &ldquo;what is my public IP&rdquo;). Note the <strong>IPv4 Address</strong>.</p>
+<div class="chr"><div class="u">●●● &nbsp; <span>🔒 whatismyip.com</span></div><div style="background:#1f3a8a;color:#fff;padding:8px 14px;display:flex;gap:18px;font-weight:600"><span>What Is My IP?</span><span>IP Address Lookup</span><span>IP Whois Lookup</span><span>Speed Test</span></div>
+<div style="padding:14px 20px"><div style="color:#1f3a8a;font-size:18px;margin-bottom:8px">What Is My IP?</div><div style="border:1px solid #9cc;border-radius:6px;padding:8px 12px;margin-bottom:6px">Your IPv4 Address &nbsp; <span class="hl" data-n="1"><b style="color:#0b6aa2;font:700 20px Consolas,monospace">203.0.113.25</b></span></div><div style="border:1px solid #9c9;border-radius:6px;padding:8px 12px">Your IPv6 Address &nbsp; <b style="color:#0b6aa2;font:700 14px Consolas,monospace">2001:db8:85a3::8a2e:370:7334</b></div></div></div>
+<div class="cap">Chrome &rarr; whatismyip.com &rarr; note the IPv4 address (the IP shown here is an example)</div>
+<ol start="4"><li>Back on the <strong>Networking</strong> page scroll to <strong>Firewall rules</strong>. Click <strong>+ Add your client IPv4 address</strong> &ndash; Azure detects the same IP and fills a new rule automatically. (To add another IP manually, use <strong>+ Add a firewall rule</strong> with a name, start IP and end IP.)</li>
+<li>Make sure <strong>Allow Azure services and resources to access this server</strong> is ticked (needed by the App Service), then click <strong>Save</strong>.</li></ol>
+<div class="az"><div class="pg"><div class="cr">Home &gt; ... &gt; productmanagement-sqlserver-dev</div><div class="t">productmanagement-sqlserver-dev | Networking</div></div><div class="pg"><b>Firewall rules</b><p style="margin:2px 0">Allow certain public internet IP addresses to access your resource.</p><div class="f"><span class="hl" data-n="1"><span class="btn o">+ Add your client IPv4 address (203.0.113.25)</span></span><span class="btn o">+ Add a firewall rule</span></div><table class="tb"><tr><th>Rule name</th><th>Start IPv4 address</th><th>End IPv4 address</th></tr><tr><td><div class="v" style="max-width:240px">ClientIPAddress_2026-11-29_10-42-9</div></td><td><div class="v" style="max-width:150px">203.0.113.25</div></td><td><div class="v" style="max-width:150px">203.0.113.25</div></td></tr></table><br><b>Exceptions</b><div class="f"><span class="hl" data-n="2"><span class="chk">✔</span>Allow Azure services and resources to access this server</span></div><br><span class="hl" data-n="3"><span class="btn">Save</span></span><span class="btn o">Discard</span></div></div>
+<div class="cap">Firewall rules &rarr; Add client IPv4 address &rarr; Save</div>
+<p><strong>Note:</strong> home/mobile internet IPs change from time to time. If SSMS later fails with a firewall error, repeat this step with your new IP.</p></div>
+
+<div class="step-card" id="step-13"><h2>13. Connect to Azure SQL Database from SSMS</h2>
+<ol><li>Open <strong>SQL Server Management Studio (SSMS)</strong>. In the <strong>Connect to Server</strong> window enter: Server type <code>Database Engine</code>; Server name <code>productmanagement-sqlserver-dev.database.windows.net</code>; Authentication <code>SQL Server Authentication</code>; Login <code>sqladminuser</code>; Password = the one from Step 10.</li><li>Click <strong>Connect</strong>.</li></ol>
+<div class="ss"><div class="st">🖧 Connect to Server</div><div class="sb2"><div class="f"><label>Server type:</label><div class="v">Database Engine</div></div><div class="f"><label>Server name:</label><div class="v hl" data-n="1">productmanagement-sqlserver-dev.database.windows.net</div></div><div class="f"><label>Authentication:</label><div class="v hl" data-n="2">SQL Server Authentication</div></div><div class="f"><label>&nbsp;&nbsp;Login:</label><div class="v hl" data-n="3">sqladminuser</div></div><div class="f"><label>&nbsp;&nbsp;Password:</label><div class="v hl" data-n="4">••••••••••••••••</div></div><div class="f"><label></label>☐ Remember password</div><div style="text-align:right"><span class="btn hl" data-n="5">Connect</span><span class="btn o">Cancel</span><span class="btn o">Help</span><span class="btn o">Options &gt;&gt;</span></div></div></div>
+<div class="cap">SSMS &rarr; Connect to Server (Azure SQL logical server)</div>
+<ol start="3"><li>On success, <strong>Object Explorer</strong> shows the server and <code>ProductManagementDb</code> under <strong>Databases</strong>. Tables are empty for now.</li></ol>
+<div class="ss"><div class="st" style="background:#fff3b0;font-weight:600">Object Explorer</div><div class="tr"><div class="sel hl" data-n="1">▾ 🖧 productmanagement-sqlserver-dev.database.windows.net (SQL Server 12.0.2000.8 - sqladminuser)</div>&nbsp;&nbsp;▾ 📁 Databases<br>&nbsp;&nbsp;&nbsp;&nbsp;▸ 📁 System Databases<br>&nbsp;&nbsp;&nbsp;&nbsp;▾ 🛢 <span class="hl" data-n="2">ProductManagementDb</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▸ 📁 Database Diagrams<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▸ 📁 Tables<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▸ 📁 Views<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▸ 📁 Programmability<br>&nbsp;&nbsp;▸ 📁 Security</div></div>
+<div class="cap">Connected &ndash; ProductManagementDb visible in Object Explorer</div>
+<p><strong>If the connection fails, check:</strong> your IP is in the firewall rules (Step 12); the server name ends with <code>.database.windows.net</code>; you chose <em>SQL Server Authentication</em> (not Windows); login and password are correct.</p></div>
+
+<div class="step-card" id="step-14"><h2>14. Migrate Schema &amp; Data (Generate Scripts &rarr; Run in Azure)</h2>
+<p>Do it in two passes: first the <strong>schema</strong> (tables, keys), then the <strong>data</strong>.</p>
+<h3>A. Generate the schema script from the local database</h3>
+<ol><li>In SSMS connect to your <strong>local SQL Server</strong>. In Object Explorer right-click the local <code>ProductManagementDb</code> &rarr; <strong>Tasks</strong> &rarr; <strong>Generate Scripts...</strong> and click <strong>Next</strong>.</li></ol>
+<div class="ss"><div class="st" style="background:#fff3b0;font-weight:600">Object Explorer</div><div style="display:flex"><div class="tr" style="width:300px">▾ 🖧 localhost\SQLEXPRESS (SQL Server 16.0)<br>&nbsp;&nbsp;▾ 📁 Databases<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="sel">🛢 ProductManagementDb</span></div><div style="background:#fff;border:1px solid #aaa;box-shadow:2px 2px 6px #0003;margin:20px 0 0 10px;width:170px;line-height:2;align-self:flex-start"><div style="padding:0 12px">New Query</div><div style="padding:0 12px">Delete</div><span class="hl" data-n="1"><div style="padding:0 12px;background:#cce8ff">Tasks ▸</div></span></div><div style="background:#fff;border:1px solid #aaa;box-shadow:2px 2px 6px #0003;margin:50px 0 0 0;width:210px;line-height:2;align-self:flex-start"><div style="padding:0 12px">Back Up...</div><div style="padding:0 12px">Export Data-tier Application...</div><span class="hl" data-n="2"><div style="padding:0 12px;background:#cce8ff">Generate Scripts...</div></span></div></div></div>
+<div class="cap">Local database &rarr; Tasks &rarr; Generate Scripts...</div>
+<ol start="2"><li>On <strong>Choose Objects</strong> select <strong>Select specific database objects</strong>, tick the tables (<code>Categories</code>, <code>Products</code>, <code>__EFMigrationsHistory</code>) and click <strong>Next</strong>.</li></ol>
+<div class="ss"><div class="st">Generate and Publish Scripts &mdash; Choose Objects</div><div class="sb2"><div class="f">◉ Script entire database and all database objects</div><div class="f"><span class="hl" data-n="1">◉ Select specific database objects</span></div><div class="tr" style="margin-left:20px">▾ <span class="chk">✔</span> Tables<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="chk">✔</span> dbo.__EFMigrationsHistory<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="chk hl" data-n="2">✔</span> dbo.Categories<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="chk">✔</span> dbo.Products<br>▸ ☐ Views &nbsp; ▸ ☐ Stored Procedures</div><div style="text-align:right;margin-top:8px"><span class="btn o">&lt; Previous</span><span class="hl" data-n="3"><span class="btn">Next &gt;</span></span><span class="btn o">Cancel</span></div></div></div>
+<div class="cap">Choose Objects &rarr; select the tables</div>
+<ol start="3"><li>On <strong>Set Scripting Options</strong> choose <strong>Save scripts to a specific location &rarr; Open in new query window</strong>, then click <strong>Advanced</strong>.</li><li>In Advanced Scripting Options set <strong>Script USE DATABASE = False</strong> and <strong>Types of data to script = Schema only</strong>, click <strong>OK</strong>, then <strong>Next &rarr; Next &rarr; Finish</strong>.</li></ol>
+<div class="ss"><div class="st">Advanced Scripting Options</div><div class="sb2"><table style="width:100%"><tr><th>Option</th><th>Value</th></tr><tr><td>Script Triggers</td><td>False</td></tr><tr><td>Script Unique Keys</td><td>True</td></tr><tr><td>Script USE DATABASE</td><td class="hl" data-n="1" style="background:#cce8ff">False</td></tr><tr><td>Types of data to script</td><td class="hl" data-n="2" style="background:#cce8ff">Schema only</td></tr></table><div style="text-align:right;margin-top:8px"><span class="hl" data-n="3"><span class="btn">OK</span></span><span class="btn o">Cancel</span></div></div></div>
+<div class="cap">Advanced &rarr; Schema only, Script USE DATABASE = False</div>
+<h3>B. Run the schema script in Azure SQL Database</h3>
+<ol start="5"><li>SSMS opens the generated script in a new query window. Connect that window to <strong>Azure</strong> (right-click in the query &rarr; Connection &rarr; Change Connection&hellip;, or open a new query on the Azure server from Step 13).</li>
+<li>In the toolbar database dropdown choose <code>ProductManagementDb</code> (Azure SQL does not support the <code>USE</code> statement), then click <strong>Execute</strong>.</li></ol>
+<div class="ss"><div class="st">SQLQuery1.sql - productmanagement-sqlserver-dev.database.windows.net (sqladminuser)</div><div class="sb2"><div style="margin-bottom:6px"><span class="hl" data-n="1"><b>ProductManagementDb ⌄</b></span> &nbsp; <span class="hl" data-n="2"><span class="btn">▶ Execute</span></span></div><div class="code">CREATE TABLE [dbo].[Categories](
+  [Id] [int] IDENTITY(1,1) NOT NULL, [Name] [nvarchar](100) NOT NULL, ...
+  CONSTRAINT [PK_Categories] PRIMARY KEY CLUSTERED ([Id] ASC))
+GO
+CREATE TABLE [dbo].[Products]( ... )
+GO</div><div class="res"><b>Messages</b><br><span style="color:#107c10">Commands completed successfully.</span></div></div></div>
+<div class="cap">Run the schema script against ProductManagementDb</div>
+<p>Refresh <strong>Tables</strong> in Object Explorer and confirm <code>dbo.Categories</code>, <code>dbo.Products</code> and <code>dbo.__EFMigrationsHistory</code> exist.</p>
+<h3>C. Migrate the data</h3>
+<ol start="7"><li>Repeat <strong>Tasks &rarr; Generate Scripts</strong> on the local database, select the same tables, and in <strong>Advanced</strong> set <strong>Types of data to script = Data only</strong>. Finish to open the INSERT script in a new query window.</li></ol>
+<div class="ss"><div class="st">Advanced Scripting Options</div><div class="sb2"><table style="width:100%"><tr><th>Option</th><th>Value</th></tr><tr><td>Script USE DATABASE</td><td>False</td></tr><tr><td>Types of data to script</td><td class="hl" data-n="1" style="background:#cce8ff">Data only</td></tr></table><div style="text-align:right;margin-top:8px"><span class="hl" data-n="2"><span class="btn">OK</span></span><span class="btn o">Cancel</span></div></div></div>
+<div class="cap">Advanced &rarr; Data only</div>
+<ol start="8"><li>Connect this query window to the Azure database, select <code>ProductManagementDb</code> and click <strong>Execute</strong>. Insert order matters: parent tables (<code>Categories</code>) before child tables (<code>Products</code>).</li></ol>
+<div class="ss"><div class="st">SQLQuery2.sql - productmanagement-sqlserver-dev.database.windows.net (sqladminuser)</div><div class="sb2"><div style="margin-bottom:6px"><b>ProductManagementDb ⌄</b> &nbsp; <span class="hl" data-n="1"><span class="btn">▶ Execute</span></span></div><div class="code">SET IDENTITY_INSERT [dbo].[Categories] ON
+GO
+INSERT [dbo].[Categories] ([Id], [Name]) VALUES (1, N'Electronics')
+GO
+SET IDENTITY_INSERT [dbo].[Categories] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Products] ON
+GO
+INSERT [dbo].[Products] ([Id], [Name], ...) VALUES (1, N'Wireless Mouse', ...)
+GO</div><div class="res"><b>Messages</b><br><span style="color:#107c10">(1 row affected) &nbsp; (1 row affected)</span></div></div></div>
+<div class="cap">Run the data script in Azure SQL Database</div>
+<ol start="9"><li>Verify: open a new query on <code>ProductManagementDb</code> and run <code>SELECT * FROM Products;</code>. Compare the rows with your local database.</li></ol>
+<div class="ss"><div class="st">SQLQuery3.sql - ProductManagementDb</div><div class="sb2"><div class="code">SELECT * FROM Products;</div><div class="res"><table><tr><th>Id</th><th>Name</th><th>Price</th><th>StockQuantity</th><th>CategoryId</th></tr><tr><td>1</td><td>Wireless Mouse</td><td>899.00</td><td>30</td><td>1</td></tr><tr><td>2</td><td>Notebook</td><td>120.00</td><td>100</td><td>2</td></tr></table><br><b class="status">(2 rows)</b></div></div></div>
+<div class="cap">Verify the migrated data in Azure</div>
+<p><strong>If an insert fails:</strong> check identity columns (<code>SET IDENTITY_INSERT ON</code>), foreign-key order, tables not created yet, or a lost connection. Finally restart the App Service (Step 8) and test <code>/api/Products</code>.</p></div>
+<script>document.querySelectorAll('.az').forEach(e=>e.insertAdjacentHTML('afterbegin','<div class="bar"><b>☰ Microsoft Azure</b><span class="sb">🔍 Search resources, services, and docs (G+/)</span><i>T</i></div>'))</script>
+</body></html>
