@@ -1,0 +1,13 @@
+cd ..
+docker build -f SampleWebapi/Dockerfile -t samplewebapi:latest .
+docker rm -f samplewebapi-container
+docker run -d -p 5050:8080 --name samplewebapi-container samplewebapi:latest
+
+Then test in your browser:
+
+Swagger: 
+http://localhost:5050/swagger
+
+
+API endpoint: 
+http://localhost:5050/api/admin

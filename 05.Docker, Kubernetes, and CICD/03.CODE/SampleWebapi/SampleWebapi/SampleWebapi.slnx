@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/01.WEB API/">
+    <Project Path="SampleWebapi/SampleWebapi.csproj" />
+  </Folder>
+  <Folder Name="/02.BAL/">
+    <Project Path="BAL/BAL.csproj" />
+  </Folder>
+  <Folder Name="/03.DAL/">
+    <Project Path="DAL/DAL.csproj" />
+  </Folder>
+</Solution>
